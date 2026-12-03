@@ -1,7 +1,6 @@
 """Scoring and checking finished alignments.
 
-An alignment is a ``list[str]`` of equal-length gapped rows, one per input
-sequence and in the same order.
+An alignment is a ``list[str]`` of equal-length gapped rows.
 """
 
 from msa.scoring import GAP, Scores, column_score

@@ -7,7 +7,7 @@ to a score, with the gap entries already filled in by ``make_scores``:
     scores[a, GAP]    gap penalty (and scores[GAP, a])
     scores[GAP, GAP]  0
 
-Scores are similarities: higher is better.
+Scores are similarities (goal is to maximize)
 """
 
 from itertools import combinations
@@ -49,8 +49,8 @@ def load_matrix(path: str | Path) -> Scores:
 def make_scores(matrix: Scores, gap: float) -> Scores:
     """Return a copy of ``matrix`` with gap entries added.
 
-    Every letter in the matrix scores ``gap`` against ``GAP``, and
-    ``GAP`` against ``GAP`` scores 0.
+    Every letter in the matrix gets a score of ``gap`` when matched with ``GAP``,
+    ``GAP`` matched with ``GAP`` scores 0 (induced alignment).
     """
     scores = dict(matrix)
     letters = {letter for pair in matrix for letter in pair}

@@ -14,7 +14,7 @@ from msa.scoring import Scores, column_score
 def naive_msa(seqs: list[str], scores: Scores) -> tuple[float, list[str]]:
     """Optimal sum-of-pairs alignment of ``seqs``.
 
-    Returns ``(score, rows)``. Ties go to the first move in
+    Returns ``(score, rows)``. Ties are broken by the first move seen in
     ``possible_moves(k)`` order.
     """
     if not seqs:

@@ -1,10 +1,4 @@
 """Helpers for dynamic programming over the k-dimensional alignment grid.
-
-For k sequences the grid has a cell for every index tuple
-``(i_1, ..., i_k)`` with ``0 <= i_j <= len(seq_j)``. A cell means "the first
-``i_j`` letters of each sequence have been aligned". Each step into a cell
-adds one alignment column: sequences whose index advances contribute their
-next letter, the rest contribute a gap.
 """
 
 from collections.abc import Mapping
@@ -37,7 +31,7 @@ def backtrace(seqs: list[str], moves: list[Move], choices: Mapping) -> list[str]
     """Rebuild the alignment rows from the end cell back to the origin.
 
     ``choices[cell]`` is the index in ``moves`` of the step used to reach
-    ``cell``. It can be a numpy array or a dict keyed by cell tuples.
+    ``cell``.
     """
     cell = tuple(len(seq) for seq in seqs)
     columns = []
