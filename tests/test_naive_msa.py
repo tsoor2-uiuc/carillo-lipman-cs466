@@ -1,21 +1,28 @@
 import random
 from itertools import product
+from pathlib import Path
 
 import pytest
 
 from msa.alignment import check_alignment, sp_score
 from msa.naive_msa import naive_msa
-from msa.scoring import GAP, make_scores, simple_matrix
+from msa.scoring import GAP, load_matrix, make_scores, simple_matrix
 
-# match +1, mismatch -1, gap -2, gap/gap 0
+# DNA: match +1, mismatch -1, gap -2, gap/gap 0
 SCORES = make_scores(simple_matrix("ACGTU", match=1, mismatch=-1), gap=-2)
 
+# Protein: BLOSUM62, gap -4, gap/gap 0
+BLOSUM62 = make_scores(
+    load_matrix(Path(__file__).parents[1] / "data" / "matrices" / "BLOSUM62"), gap=-4
+)
+AMINO_ACIDS = "ARNDCQEGHILKMFPSTWYV"
 
-def solve(seqs, scores=SCORES):
+
+def solve(seqs, score_table=SCORES):
     """Run naive_msa and check the result is a valid alignment with that score."""
-    score, rows = naive_msa(seqs, scores)
+    score, rows = naive_msa(seqs, score_table)
     check_alignment(rows, seqs)
-    assert sp_score(rows, scores) == score
+    assert sp_score(rows, score_table) == score
     return score, rows
 
 
@@ -36,8 +43,8 @@ def all_alignments(seqs):
             yield [c + t for c, t in zip(column, tail)]
 
 
-def brute_force_score(seqs, scores=SCORES):
-    return max(sp_score(rows, scores) for rows in all_alignments(seqs))
+def brute_force_score(seqs, score_table=SCORES):
+    return max(sp_score(rows, score_table) for rows in all_alignments(seqs))
 
 
 # --- hand-worked examples -------------------------------------------------
@@ -51,8 +58,8 @@ def test_hand_k2():
 
 def test_hand_k2_needleman_wunsch_textbook():
     # Classic Needleman-Wunsch example (match +1, mismatch -1, gap -1): optimum 0
-    scores = make_scores(simple_matrix("ACGTU", match=1, mismatch=-1), gap=-1)
-    score, _ = solve(["GATTACA", "GCATGCU"], scores)
+    score_table = make_scores(simple_matrix("ACGTU", match=1, mismatch=-1), gap=-1)
+    score, _ = solve(["GATTACA", "GCATGCU"], score_table)
     assert score == 0
 
 
@@ -103,13 +110,52 @@ def test_no_sequences():
         naive_msa([], SCORES)
 
 
+# --- protein (BLOSUM62, gap -4) -------------------------------------------
+
+
+def test_protein_hand_k2():
+    # WHE / W-E:  W/W 11,  H/- -4,  E/E 5  = 12
+    # WHE / WE-:  W/W 11,  H/E 0,   E/- -4 = 7
+    # WHE / -WE:  W/- -4,  H/W -2,  E/E 5  = -1
+    assert solve(["WHE", "WE"], BLOSUM62) == (12, ["WHE", "W-E"])
+
+
+def test_protein_hand_k3():
+    # WAC / W-C / WAC:
+    #   col 1  W,W,W:  11 + 11 + 11 = 33
+    #   col 2  A,-,A:  -4 +  4 + -4 = -4
+    #   col 3  C,C,C:   9 +  9 +  9 = 27     total 56
+    # Gapping after C instead (WAC / WC- / WAC):
+    #   W,W,W = 33,  A,C,A: 0+4+0 = 4,  C,-,C: -4+9-4 = 1   total 38
+    seqs = ["WAC", "WC", "WAC"]
+    assert solve(seqs, BLOSUM62) == (56, ["WAC", "W-C", "WAC"])
+    assert brute_force_score(seqs, BLOSUM62) == 56
+
+
+def test_protein_ambiguity_codes():
+    # X (unknown residue) and B/Z are in BLOSUM62, so they must not raise.
+    seqs = ["WXB", "WZ"]
+    score, _ = solve(seqs, BLOSUM62)
+    assert score == brute_force_score(seqs, BLOSUM62)
+
+
+def test_unknown_character_raises():
+    with pytest.raises(KeyError):
+        naive_msa(["ACGN", "ACG"], SCORES)
+
+
 # --- brute force on random small inputs ------------------------------------
 
 
+@pytest.mark.parametrize(
+    "alphabet, score_table",
+    [("ACGT", SCORES), (AMINO_ACIDS, BLOSUM62)],
+    ids=["dna", "protein"],
+)
 @pytest.mark.parametrize("k, max_len", [(2, 5), (3, 3)])
-def test_matches_brute_force(k, max_len):
+def test_matches_brute_force(k, max_len, alphabet, score_table):
     rng = random.Random(466 + k)
     for _ in range(25):
-        seqs = ["".join(rng.choices("ACGT", k=rng.randint(0, max_len))) for _ in range(k)]
-        score, _ = solve(seqs)
-        assert score == brute_force_score(seqs), seqs
+        seqs = ["".join(rng.choices(alphabet, k=rng.randint(0, max_len))) for _ in range(k)]
+        score, _ = solve(seqs, score_table)
+        assert score == brute_force_score(seqs, score_table), seqs

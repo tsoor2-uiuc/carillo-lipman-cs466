@@ -24,9 +24,9 @@ from msa.naive_msa import naive_msa
 from msa.scoring import make_scores, simple_matrix
 
 seqs = [seq for _, seq in read_fasta("data/example.fasta")]  # or a list of strings
-scores = make_scores(simple_matrix("ACGT", match=1, mismatch=-1), gap=-2)
+score_table = make_scores(simple_matrix("ACGT", match=1, mismatch=-1), gap=-2)
 
-score, rows = naive_msa(seqs, scores)
+score, rows = naive_msa(seqs, score_table)
 print(score)
 print("\n".join(rows))
 ```

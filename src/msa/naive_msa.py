@@ -11,7 +11,7 @@ from msa.dp_grid import backtrace, get_alignment_column, possible_moves
 from msa.scoring import Scores, column_score
 
 
-def naive_msa(seqs: list[str], scores: Scores) -> tuple[float, list[str]]:
+def naive_msa(seqs: list[str], score_table: Scores) -> tuple[float, list[str]]:
     """Optimal sum-of-pairs alignment of ``seqs``.
 
     Returns ``(score, rows)``. Ties are broken by the first move seen in
@@ -28,15 +28,14 @@ def naive_msa(seqs: list[str], scores: Scores) -> tuple[float, list[str]]:
     choices = np.full(shape, -1, dtype=np.int64)
     best[(0,) * k] = 0
 
-    # np.ndindex visits cells in lexicographic order, so every predecessor
-    # (cell - move, smaller in at least one coordinate) is already filled.
+    # iterate in cell - move order
     for cell in np.ndindex(shape):
         for index, move in enumerate(moves):
             prev = tuple(i - step for i, step in zip(cell, move))
             if min(prev) < 0:
                 continue
             column = get_alignment_column(seqs, cell, move)
-            candidate = best[prev] + column_score(column, scores)
+            candidate = best[prev] + column_score(column, score_table)
             if candidate > best[cell]:
                 best[cell] = candidate
                 choices[cell] = index

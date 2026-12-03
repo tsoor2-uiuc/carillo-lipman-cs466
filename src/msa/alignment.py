@@ -6,9 +6,9 @@ An alignment is a ``list[str]`` of equal-length gapped rows.
 from msa.scoring import GAP, Scores, column_score
 
 
-def sp_score(rows: list[str], scores: Scores) -> float:
+def sp_score(rows: list[str], score_table: Scores) -> float:
     """Sum-of-pairs score of a finished alignment."""
-    return sum(column_score(column, scores) for column in zip(*rows))
+    return sum(column_score(column, score_table) for column in zip(*rows))
 
 
 def check_alignment(rows: list[str], seqs: list[str]) -> None:
