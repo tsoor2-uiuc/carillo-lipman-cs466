@@ -32,3 +32,20 @@ print("\n".join(rows))
 ```
 
 For proteins, use `load_matrix("path/to/BLOSUM62")` in place of `simple_matrix(...)`.
+
+
+## Running Carrillo-Lipman
+
+```python
+from msa.carrillo_lipman import carrillo_lipman_msa
+from msa.fasta import read_fasta
+from msa.scoring import make_scores, simple_matrix
+
+seqs = [seq for _, seq in read_fasta("data/synthetic/low/k3_n10_r0.fasta")]
+score_table = make_scores(simple_matrix("ACGT", match=1, mismatch=-1), gap=-2)
+
+score, rows = carrillo_lipman_msa(seqs, score_table)
+# Or pass return_stats=True for benchmarking diagnostics (cells_processed, pruning_ratio, etc.)
+score, rows, stats = carrillo_lipman_msa(seqs, score_table, return_stats=True)
+print(score, stats.cells_processed, f"{stats.pruning_ratio:.2%}")
+print("\n".join(rows))
