@@ -1,0 +1,1 @@
+This folder contains the synthetic DNA sequences from ROSE simulations that were found in the MAGUS database, and also real biological protein sequences from the HOMSTRAD dataset. The synthetic data was preprocessed to control the configurations for our testing purposes, whereas the real data was left untouched, for verifiacation purposes. 
