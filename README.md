@@ -1,5 +1,5 @@
-# carillo-lipman-cs466
-Carillo-Lipman Implementation
+# CS466 Final Project
+Carrillo-Lipman Implementation
 
 ## Setup
 
@@ -23,7 +23,7 @@ from msa.fasta import read_fasta
 from msa.naive_msa import naive_msa
 from msa.scoring import make_scores, simple_matrix
 
-seqs = [seq for _, seq in read_fasta("data/example.fasta")]  # or a list of strings
+seqs = [seq for _, seq in read_fasta("data/synthetic/low/k3_n10_r0.fasta")]  # or a list of strings
 score_table = make_scores(simple_matrix("ACGT", match=1, mismatch=-1), gap=-2)
 
 score, rows = naive_msa(seqs, score_table)
@@ -31,7 +31,7 @@ print(score)
 print("\n".join(rows))
 ```
 
-For proteins, use `load_matrix("path/to/BLOSUM62")` in place of `simple_matrix(...)`.
+For proteins, use `load_matrix("data/matrices/BLOSUM62")` in place of `simple_matrix(...)`.
 
 
 ## Running Carrillo-Lipman
@@ -49,3 +49,17 @@ score, rows = carrillo_lipman_msa(seqs, score_table)
 score, rows, stats = carrillo_lipman_msa(seqs, score_table, return_stats=True)
 print(score, stats.cells_processed, f"{stats.pruning_ratio:.2%}")
 print("\n".join(rows))
+
+
+## Protein Example (BLOSUM62)
+
+```python
+from msa.carrillo_lipman import carrillo_lipman_msa
+from msa.fasta import read_fasta
+from msa.scoring import load_matrix, make_scores
+
+seqs = [seq for _, seq in read_fasta("data/homstrad/squash.faa")][:3]
+score_table = make_scores(load_matrix("data/matrices/BLOSUM62"), gap=-4)
+
+score, rows, stats = carrillo_lipman_msa(seqs, score_table, return_stats=True)
+print(score, stats.cells_processed, f"{stats.pruning_ratio:.2%}")
