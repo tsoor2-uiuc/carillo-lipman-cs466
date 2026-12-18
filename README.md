@@ -49,7 +49,7 @@ score, rows = carrillo_lipman_msa(seqs, score_table)
 score, rows, stats = carrillo_lipman_msa(seqs, score_table, return_stats=True)
 print(score, stats.cells_processed, f"{stats.pruning_ratio:.2%}")
 print("\n".join(rows))
-
+```
 
 ## Protein Example (BLOSUM62)
 
